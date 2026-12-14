@@ -148,22 +148,92 @@ function signedName(name){
     glints.push([(j/4%artLayer.width)*1536/artLayer.width,Math.floor(j/4/artLayer.width)*564/artLayer.height,((j/4)%83)/83])
   }
   ctx.putImageData(data,0,0);
-  return scriptCache={key,c:artLayer,glints,customArt:true}
+  return scriptCache={key,c:artLayer,glints}
  }
- const font=Math.min(460,1360/Math.max(1,Array.from(name).length));
- g.font=font+'px ink,"Kaiti SC",serif';g.textAlign='center';g.textBaseline='middle';
- g.translate(768,282);g.transform(1,-.05,-.12,1,0,0);g.fillStyle='#fff0cc';g.fillText(name,0,0,1350);
- const p=g.getImageData(0,0,c.width,c.height).data,points=[];
- for(let i=3;i<p.length;i+=4)if(p[i]>90)points.push((i-3)/4);
- g.resetTransform();g.clearRect(0,0,c.width,c.height);
- const glints=[];
- if(points.length)for(let j=0;j<Math.min(48000,points.length*1.4);j++){
-  const i=points[(Math.imul(j,7919)>>>0)%points.length],x=i%1536,y=Math.floor(i/1536),[u,v,b,k]=sparks[j%1600];
-  const scatter=k**7*51;
-  g.globalAlpha=.25+.75*v;g.fillStyle=showPalette().ink[b>.56?0:b>.22?1:2];
-  g.fillRect(x+(u-.5)*scatter,y+(v-.5)*scatter,1.3+b*2,1.3+b*2);
-  if(j<100)glints.push([x,y,u])
+ // Size from the actual glyph bounds, including Latin descenders and brush tips.
+ g.font='420px ink,"Kaiti SC",serif';
+ const m=g.measureText(name),left=m.actualBoundingBoxLeft,right=m.actualBoundingBoxRight,
+       up=m.actualBoundingBoxAscent,down=m.actualBoundingBoxDescent;
+ const scale=Math.min(1.32,1270/Math.max(1,left+right),453/Math.max(1,up+down+.052*(left+right)));
+ g.translate(768,282);g.transform(scale,-.052*scale,-.19*scale,scale,0,0);
+ g.fillText(name,(left-right)/2,(up-down)/2);
+ const W=c.width,H=c.height,p=g.getImageData(0,0,W,H).data;
+ g.resetTransform();g.clearRect(0,0,W,H);
+ // Trace clockwise pixel boundaries, including the holes inside each glyph.
+ const edges=new Map(),inside=i=>p[4*i+3]>115;
+ for(let i=W;i<W*(H-1);i++){
+  if(!inside(i))continue;
+  if(!inside(i-W))edges.set(i,i+1);
+  if(!inside(i+1))edges.set(i+1,i+1+W);
+  if(!inside(i+W))edges.set(i+1+W,i+W);
+  if(!inside(i-1))edges.set(i+W,i)
  }
+ const glints=[],pal=showPalette(),[hot,mid,base]=pal.ink;
+ let seed=731;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
+ for(const start of edges.keys()){
+  let i=start;const x=[],y=[];
+  while(edges.has(i)){
+   x.push(i%W);y.push(Math.floor(i/W));
+   const next=edges.get(i);edges.delete(i);i=next
+  }
+  const n=x.length;if(n<9)continue;
+  // Smooth the stair steps, then follow the tangent with tapered trails.
+  const path=[];
+  for(let j=0;j<n;j+=3){
+   let a=0,b=0;
+   for(let k=-4;k<=4;k++){a+=x[(j+k+n)%n];b+=y[(j+k+n)%n]}
+   path.push([a/9,b/9])
+  }
+  const count=path.length;
+  for(let j=0;j<count;j++){
+   const [a,b]=path[(j+count-1)%count],[u,v]=path[(j+1)%count];
+   const len=Math.hypot(v-b,u-a)||1;
+   path[j].push((b-v)/len,(u-a)/len)
+  }
+  for(let j=0;j<count;j++){
+   const [a,b,nx,ny]=path[j];
+   if(j%3===0){
+    const steps=Math.min(count,8+Math.floor(rand()*35)),offset=rand()**2*23-3;
+    const drift=(rand()-.48)*19;
+    g.beginPath();
+    for(let k=0;k<=steps;k++){
+     const [u,v,dx,dy]=path[(j+k)%count],t=k/steps;
+     const d=offset+drift*t;
+     g.lineTo(u+dx*d,v+dy*d)
+    }
+    g.strokeStyle=rand()<.25?hot:mid;
+    g.globalAlpha=.13+rand()*.49;g.lineWidth=.55+rand()*1.75;g.stroke()
+   }
+   // Short, pressure-varying bundles continue beyond the ends of a stroke.
+   if(j%5===0){
+    const length=25+rand()*87,depth=rand()*18;
+    let reach=0;
+    while(reach<length&&inside(Math.round(a+nx*depth-ny*reach)+W*Math.round(b+ny*depth+nx*reach)))reach+=4;
+    if(reach>18){
+     for(let k=0;k<4;k++){
+      const off=depth+rand()*9-4,tail=reach*(.68+rand()*.58);
+      const u=a+nx*off,v=b+ny*off,bend=(rand()-.5)*18;
+      g.beginPath();g.moveTo(u,v);
+      g.quadraticCurveTo(u-ny*tail*.6,v+nx*tail*.6,u-ny*tail+nx*bend,v+nx*tail+ny*bend);
+      g.strokeStyle=k===0?hot:mid;g.globalAlpha=.14+rand()*.31;
+      g.lineWidth=k===0?2.1:.75;g.stroke()
+     }
+    }
+   }
+   if(rand()<.008)glints.push([a,b,rand()]);
+   for(let k=0;k<4;k++){
+    const r=rand(),d=(rand()-.4)*(8+95*r**5),size=.6+rand()**4*3.5;
+    g.globalAlpha=.25+rand()*.74;g.fillStyle=k===0?hot:k===1?base:mid;
+    g.fillRect(a+nx*d+(rand()-.5)*9,b+ny*d+(rand()-.5)*9,size,size)
+   }
+  }
+ }
+ // Bake the halo once, avoiding a per-frame blur on mobile.
+ const halo=canvas(384,141),h=halo.getContext('2d');
+ h.drawImage(c,0,0,384,141);g.globalAlpha=.48;g.shadowColor=pal.halo;
+ g.shadowBlur=19;g.drawImage(halo,0,0,W,H);g.shadowBlur=0;
  return scriptCache={key,c,glints}
 }
 // Two matched launch paths share one ignition time. The full name is a single layer.
@@ -231,14 +301,13 @@ function drawShow(t,v){
   let age=(u-delay+.52)%4.9-.52;
   fx.save();fx.globalAlpha=v;fx.globalCompositeOperation='lighter';willow(x*W,H*y,k*S,age,showPalette().burst[j],j*193,v);fx.restore()
  }
- const {c,glints,customArt}=signedName(giftName());
- const w=customArt?Math.min(W*(mobile?.96:.56),H*.98):Math.min(W*(mobile?1.06:.68),H*1.34),h=w*c.height/c.width;
+ const {c,glints}=signedName(giftName());
+ const w=Math.min(W*(mobile?.96:.56),H*.98),h=w*c.height/c.width;
  const y=H*(mobile?.45:.428);
  twinBloom(ageOfName,w,y,v);
  if(aw<.001)return;
  fx.save();fx.globalAlpha=aw;fx.translate(X-w/2,y-h/2);
- fx.shadowColor=showPalette().halo;fx.shadowBlur=customArt?0:14;
- fx.drawImage(c,0,0,w,h);fx.shadowBlur=0;
+ fx.drawImage(c,0,0,w,h);
  for(const [x,z,b] of glints)star(fx,w*x/1536,h*z/564,2+b*5,(.5+.5*sin(t*2.7+72*b))**6,showPalette().rim);
  fx.restore();
  showLine(config.skyLine,H*(mobile?.65:.721),Math.min(W*.043,H*.036),aw*smooth((ageOfName-.62)/.5))
