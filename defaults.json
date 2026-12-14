@@ -1,0 +1,64 @@
+{
+  "to": "豆糕",
+  "msg": "把冬夜的星光，\n折成一棵幻梦的树。\n愿你的心愿慢慢实现，\n愿你的日子温暖明亮。\n圣诞快乐，往后都快乐。",
+  "heart": "愿每一个圣诞节，\n站在我身边的\n都是你。",
+  "met": "2023-05-10",
+  "timeLine": "时间有了刻度，从遇见你那天起。",
+  "skyLine": "今夜，借满天烟火，写你的名字。",
+  "photos": [
+    {
+      "src": "photos/01.webp",
+      "caption": "那天你蹲了好久，它终于肯靠近你了。"
+    },
+    {
+      "src": "photos/02.webp",
+      "caption": "早忘了我说了什么，只记得你笑得停不下来。"
+    },
+    {
+      "src": "photos/03.webp",
+      "caption": "路边的转角镜里，刚好装下我们俩。"
+    },
+    {
+      "src": "photos/04.webp",
+      "caption": "两个人，一把伞，四只湿透的鞋。"
+    },
+    {
+      "src": "photos/05.webp",
+      "caption": "为了陪你吃这顿早饭，我居然没赖床。"
+    },
+    {
+      "src": "photos/06.webp",
+      "caption": "第一次一起去看海，你一路都没舍得眨眼。"
+    },
+    {
+      "src": "photos/07.webp",
+      "caption": "那天拍了好多照片，最喜欢这张影子。"
+    },
+    {
+      "src": "photos/08.webp",
+      "caption": "第一次一起下厨，我光顾着拍你了。"
+    },
+    {
+      "src": "photos/09.webp",
+      "caption": "你挑橘子的时候，比我挑礼物还认真。"
+    },
+    {
+      "src": "photos/10.webp",
+      "caption": "第一次陪你过生日，差点提前说漏了嘴。"
+    },
+    {
+      "src": "photos/11.webp",
+      "caption": "那天的银杏很好看，跑在前面的你也是。"
+    },
+    {
+      "src": "photos/12.webp",
+      "caption": "电梯快到了，你说，等一下，拍一张。"
+    }
+  ],
+  "main": 8,
+  "theme": 0,
+  "tint": "",
+  "music": "",
+  "audio": false,
+  "track": "未添加背景音乐，可选择本地音频"
+}

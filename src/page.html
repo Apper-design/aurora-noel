@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05101d"><title>致冬夜里最重要的你</title>
+<style>@font-face{font-family:ink;src:url(@FONT@)}@CSS@</style></head>
+<body>
+<section id="stage" aria-label="冬夜圣诞树"><canvas id="sky"></canvas><canvas id="dust"></canvas><canvas id="fx"></canvas></section>
+<div id="note"><canvas id="title" width="680" height="402" aria-label="Merry Christmas"></canvas><div id="words"><strong id="dear"></strong><div id="poem"></div></div></div>
+
+<button id="open" aria-label="轻触雪花，点亮圣诞树"><span id="loading">正在点亮冬夜…</span></button>
+<div id="controls">
+<header><button id="camera"><i></i><span>开启手势</span></button><nav id="tools"></nav></header>
+<div id="foot"><div id="guide"></div><nav id="modes" aria-label="手势和场景"></nav></div>
+</div>
+<div id="focus" hidden><div id="card"><div id="mount"><img id="photo" alt="选中的回忆"><canvas id="orbit"></canvas></div><small id="count"></small><div id="caption"></div></div>
+<div id="pinchHelp"></div><div id="photoNav"><button id="prev">‹　上一张</button><button id="return">张掌 1 秒返回</button><button id="next">下一张　›</button></div></div>
+<video id="cam" playsinline muted autoplay hidden></video><audio id="music" loop></audio>
+<dialog id="edit"><div class="dhead"><h2>定制冬夜</h2><button id="close">完成</button></div>
+<div id="themes"></div>
+<label class="row">晶体颜色<input type="color" id="tint"><button id="reset">跟随主题</button></label>
+<label>收件人姓名<input id="to" maxlength="20"></label><label>树旁的手写信<textarea rows="5" id="msg" maxlength="160"></textarea></label>
+<label>心愿<textarea id="heart" maxlength="48" rows="3"></textarea></label><h3>时光与烟火</h3><p>收件人姓名会出现在烟花中。相遇当天算第 1 天。</p>
+<label>相遇日期<input type="date" id="met" min="1900-01-01" required></label>
+<label>时光寄语<input id="timeLine" maxlength="46"></label>
+<label>烟火寄语<input id="skyLine" maxlength="46"></label>
+<h3>照片与文字</h3><p>轻点缩略图可替换照片。</p>
+<div class="row"><label class="file">替换全部<input id="replace" type="file" accept="image/*" multiple></label><label class="file">添加照片<input id="append" type="file" accept="image/*" multiple></label></div>
+<div id="album"></div>
+<h3>音乐</h3><p id="track"></p><label class="file">选择背景音乐<input type="file" id="song" accept="audio/*"></label><p>随信播放，可离线收听。</p>
+<p>纯净画面下轻点空白或按 H 恢复工具栏。</p>
+<h3>送给对方</h3><p>导出会把照片、祝福、配色和已导入的本地音乐写入一份独立网页。只在本机处理，发送前请确认内容。</p>
+<button id="save">导出专属网页</button><button id="share">文字与配色预览码</button><div id="link"></div><p id="status" role="status"></p></dialog>
+<div id="toast" role="status"></div>
+<script id="gift" type="application/json">@DATA@</script>
+<script id="assets" type="application/json">@ART@</script>
+<script>@qr@</script>
+<script>
+'use strict';
+const localModels=true;
+@poses@
+@ink@
+@scene@
+@love@
+@card@
+@app@
+</script></body></html>
