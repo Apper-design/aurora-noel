@@ -49,6 +49,7 @@ function guide(){
  $('guide').style.opacity=1;guideTime=clock+7
 }
 function setWords(){
+ if(ready)prepareName(giftName()).catch(()=>toast('姓名字体未加载，请检查网络后重试'));
  $('dear').textContent='TO：'+giftName();$('poem').textContent=config.msg;
  modes.forEach((n,i)=>$('mode'+i).classList.toggle('on',i===mode))
 }
@@ -165,7 +166,15 @@ async function embeddedFont(){
 $('save').onclick=async()=>{
  $('save').disabled=true;
  try{
- let a=document.createElement('a'),data=JSON.stringify(config).replaceAll('<','\\u003c');
+ const name=giftName();
+ const snapshot={...config};
+ delete snapshot.nameMask;
+ if(name!=='豆糕'){
+  $('status').textContent='正在保存姓名字形…';
+  await prepareName(name);
+  snapshot.nameMask={name,src:nameCanvas(name).toDataURL('image/png')}
+ }
+ let a=document.createElement('a'),data=JSON.stringify(snapshot).replaceAll('<','\\u003c');
  let output=exportTemplate().replace(/(<script id="gift"[^>]*>)[\s\S]*?(?=<\/script>)/,(_,tag)=>tag+data).replace('const localModels=true','const localModels=false');
  const fontURL='url('+'fonts/MaShanZheng-Regular.ttf'+')';
  if(output.includes(fontURL)){
@@ -254,6 +263,10 @@ $('edit').addEventListener('input',e=>{if(!e.target.closest('#link'))$('link').r
 $('edit').addEventListener('click',e=>{if(e.target.closest('#themes,#reset'))$('link').replaceChildren()});
 if(!document.fullscreenEnabled)$('full').hidden=true;
 async function init(){
+ if(config.nameMask?.src?.startsWith('data:image/png;base64,')){
+  savedMask=await load(config.nameMask.src).catch(()=>null)
+ }
+ prepareName(giftName()).catch(()=>toast('姓名字体未加载，请检查网络后重试'));
  resize();try{gpu()}catch(e){console.warn(e);gl=null}
 
  await Promise.all(Object.entries(media).map(async([k,v])=>art[k]=await load(v)));letters();applyTheme();await refresh();setWords();

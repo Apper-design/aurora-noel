@@ -23,3 +23,7 @@
 在项目根目录运行 python3 -m http.server 8000 --bind 127.0.0.1，打开 http://127.0.0.1:8000/ 。更改 src、照片或 defaults.json 后运行 python3 build.py 重新生成入口。部署时只需上面三项。
 
 项目代码见 LICENSE。字体见 fonts/OFL.txt，手势组件见 hands/LICENSE.txt，二维码组件见 src/QR-LICENSE.txt。第三方素材遵循各自授权。
+
+## 烟花姓名
+
+“豆糕”保留原画。改名后按需载入[演示悠然小楷](https://github.com/maoken-fonts/slidefont)（SIL OFL 1.1），字体授权见 fonts/Slideyouran-OFL.txt，并通过流场光丝算法实时生成烟花字效。导出时把当前姓名的字形保存为透明图片，收礼页可直接重绘同一名字的烟花。再次编辑导出文件中的姓名需要联网加载字库。其他正文、手写信和封面保持原字体。
