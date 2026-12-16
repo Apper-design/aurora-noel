@@ -59,6 +59,6 @@
   "theme": 0,
   "tint": "",
   "music": "",
-  "audio": false,
-  "track": "未添加背景音乐，可选择本地音频"
+  "audio": true,
+  "track": "Cozy Lofi Christmas · Eduard Perelyhin"
 }
